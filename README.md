@@ -1,64 +1,33 @@
-# Streaming Text Data Pipeline for LLM Pre-Training
+# From a 1 GB Corpus to a Mini GPT
 
-A single-file, memory-bounded pipeline that streams **1.05 GB of raw text** from three public datasets, cleans and deduplicates it, tokenizes it, and serves it through a custom PyTorch `IterableDataset`.
+Build the training data, then train a language model on it from scratch.
 
-Course: CSYE 7374 (LLMOps), Northeastern University · Assignment 1 · Full write-up: [Assignment1_Report.pdf](Assignment1_Report.pdf)
+[![Slides: From a 1 GB corpus to a mini GPT](assets/slides_cover.png)](https://jadenchen10.github.io/corpus-to-mini-gpt/)
 
-## Results
+<p align="center"><b><a href="https://jadenchen10.github.io/corpus-to-mini-gpt/">▶ View the 23-slide walkthrough</a></b> · use ← → to navigate</p>
 
 | | |
 |---|---|
-| Raw text collected | **1.050 GB** (decimal) |
-| Documents scanned | **338,451** |
-| Documents kept | **300,835** (88.89% retention) |
-| Removed as too short (< 50 words) | 22,122 (6.54%) |
-| Removed as exact duplicates | 15,494 (4.58%) |
+| **1.05 GB** raw text streamed from 3 domains | **300,835** clean documents (88.9% kept) |
+| **14.5M**-parameter decoder-only transformer, written from scratch | **8** controlled experiments, **4/4** correctness checks passed |
 
-| Source | Domain | Raw text | Raw docs | Kept docs | Clean text |
-|---|---|---|---|---|---|
-| Wikipedia (`wikimedia/wikipedia`, 20231101.en) | encyclopedic | 357.0 MB | 72,768 | 68,972 | 353.5 MB |
-| CC News (`vblagoje/cc_news`) | news | 346.5 MB | 154,170 | 121,061 | 309.2 MB |
-| FineWeb (`HuggingFaceFW/fineweb`, sample-10BT) | general web | 346.5 MB | 111,513 | 110,802 | 345.6 MB |
+---
 
-News had the highest drop rate (21%): short wire items and syndicated articles that repeat across outlets.
+## Part 1 · Data pipeline → [`01-data-pipeline/`](01-data-pipeline/)
 
-## Pipeline
+![Documents kept and removed per source](assets/data_pipeline_documents.png)
 
-```mermaid
-flowchart LR
-    A[HF Datasets<br/>streaming mode] --> B[Clean & normalize<br/>HTML, Unicode NFKC,<br/>markup, whitespace]
-    B --> C{Quality filter<br/>≥ 50 words}
-    C --> D{Exact dedup<br/>128-bit BLAKE2b}
-    D --> E[Cleaned JSONL<br/>written incrementally]
-    E --> F[GPT-2 BPE tokenizer<br/>EOS between docs]
-    F --> G[512-token blocks]
-    G --> H[IterableDataset<br/>buffered shuffle,<br/>worker sharding]
-    H --> I[DataLoader<br/>dynamic padding,<br/>attention mask, labels]
-```
+Streams Wikipedia, CC News and FineWeb through cleaning (HTML, Unicode NFKC, markup), a quality filter and 128-bit BLAKE2b exact dedup, then tokenizes with GPT-2 BPE into 512-token blocks behind a custom PyTorch `IterableDataset`. Memory stays bounded however large the corpus gets.
 
-## Design decisions
+## Part 2 · Mini GPT → [`02-mini-gpt/`](02-mini-gpt/)
 
-- **Streaming, not loading.** Each source is opened in streaming mode and cleaned documents are written to JSONL one at a time, so memory stays bounded however large the corpus gets.
-- **Per-domain byte quotas.** Each source gets about a third of the raw-byte budget, so one domain cannot dominate the mix.
-- **Hash-based dedup.** Only a 16-byte BLAKE2b fingerprint per document is kept in memory, not the text itself (about 5 MB for 300k documents).
-- **Dynamic padding.** The collate function pads each batch only to its longest sequence and sets padded label positions to `-100` so the loss ignores them.
-- **Multi-worker safe.** Line-number sharding gives each DataLoader worker a disjoint slice, so no sample is seen twice.
-- **Reproducible.** Seed, thresholds, per-source counts and tokenizer metadata are written to `run_summary.json`.
+![Validation perplexity across 8 runs](assets/mini_gpt_runs.png)
 
-## Known trade-offs
+A GPT-style model (causal self-attention, MLP blocks, weight-tied embeddings) implemented in PyTorch and trained for next-token prediction on Part 1's corpus. Each run changes one setting from the baseline: learning rate, batch size, depth, width or sequence length. Model width had the largest effect.
 
-- Exact hashing misses near-duplicates (MinHash/LSH would catch them).
-- Lowercasing makes text more uniform but loses capitalization.
-- A 2,048-item shuffle buffer is less random than a full in-memory shuffle.
+Before the experiments, four checks passed: the causal mask leaks no future tokens, gradient accumulation equals a full batch, the initial loss ≈ ln(vocab) and CPU and GPU agree. Full curves are in [`02-mini-gpt/figures/`](02-mini-gpt/figures/).
 
-## Run it
+---
 
-```bash
-python -m pip install datasets transformers torch tqdm
-python data_collection_preprocessing.py                 # default 1.05 GB run
-python data_collection_preprocessing.py --target-gb 0.01  # quick smoke test
-```
-
-Options: `--min-words` (50), `--block-size` (512), `--batch-size` (8), `--shuffle-buffer` (2048), `--seed` (42), `--num-workers` (0), `--tokenizer` (`openai-community/gpt2`), `--output-dir`.
-
-Outputs: cleaned JSONL corpus, `run_summary.json`, and `sample_dataset.pt` (10 × 512 tokenized blocks with `input_ids`, `attention_mask`, `labels` and source metadata).
+**Stack:** Python · PyTorch · Hugging Face `datasets` / `transformers` · NumPy · Matplotlib
+**Course:** CSYE 7374 (LLMOps), Northeastern University · Reports: [Part 1](01-data-pipeline/Assignment1_Report.pdf) · [Part 2](02-mini-gpt/Assignment2_Report.pdf)

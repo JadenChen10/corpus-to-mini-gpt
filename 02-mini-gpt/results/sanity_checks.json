@@ -1,0 +1,37 @@
+{
+  "causal_mask": {
+    "status": "PASS",
+    "max_logit_change_up_to_t": 0.0,
+    "max_logit_change_after_t": 1.2690834999084473
+  },
+  "grad_accumulation": {
+    "status": "PASS",
+    "max_abs_grad_difference": 7.450580596923828e-09,
+    "relative_difference": 2.4696257640250355e-07
+  },
+  "initial_loss": {
+    "status": "PASS",
+    "initial_loss": 10.863628387451172,
+    "ln_vocab_size": 10.82490511970208,
+    "inputs": "validation tokens"
+  },
+  "device_match": {
+    "status": "PASS",
+    "device": "mps",
+    "max_loss_difference_over_5_steps": 1.9073486328125e-06,
+    "cpu_losses": [
+      10.845905303955078,
+      10.528413772583008,
+      10.28957748413086,
+      10.066875457763672,
+      9.860421180725098
+    ],
+    "mps_losses": [
+      10.845907211303711,
+      10.528413772583008,
+      10.28957748413086,
+      10.066875457763672,
+      9.860420227050781
+    ]
+  }
+}

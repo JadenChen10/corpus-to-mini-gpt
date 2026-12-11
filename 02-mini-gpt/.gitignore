@@ -1,0 +1,5 @@
+runs/
+data/
+mini_gpt_checkpoint.pt
+__pycache__/
+.DS_Store

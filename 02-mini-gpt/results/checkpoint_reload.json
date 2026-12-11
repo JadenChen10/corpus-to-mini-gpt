@@ -1,0 +1,20 @@
+{
+  "checkpoint": "mini_gpt_checkpoint.pt",
+  "run_name": "emb_256",
+  "model_config": {
+    "vocab_size": 50257,
+    "block_size": 128,
+    "n_layer": 2,
+    "n_head": 4,
+    "n_embd": 256,
+    "dropout": 0.1
+  },
+  "params_total": 14478592,
+  "params_non_embedding": 1580032,
+  "has_optimizer_state": true,
+  "device": "mps",
+  "val_loss": 5.901997865111679,
+  "val_ppl": 365.76749248937375,
+  "logged_val_loss": 5.901997865111679,
+  "abs_difference": 0.0
+}

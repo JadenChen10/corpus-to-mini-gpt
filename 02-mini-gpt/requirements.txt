@@ -1,0 +1,5 @@
+torch==2.2.2
+numpy==1.26.4          # torch 2.2 is not compatible with numpy 2
+transformers==4.46.3   # GPT-2 tokenizer, only needed by prepare_data.py
+matplotlib==3.11.2
+reportlab==5.0.1

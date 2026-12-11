@@ -1,0 +1,96 @@
+{
+  "assignment": "Assignment 1: Data Collection and Preprocessing for Foundation Model Pre-Training",
+  "config": {
+    "target_gb": 1.05,
+    "min_words": 50,
+    "block_size": 512,
+    "batch_size": 8,
+    "sample_blocks": 10,
+    "tokenizer_name": "openai-community/gpt2",
+    "shuffle_buffer": 2048,
+    "seed": 42,
+    "output_dir": "assignment1_outputs"
+  },
+  "datasets": {
+    "wikipedia": {
+      "name": "wikipedia",
+      "domain": "encyclopedic",
+      "target_raw_bytes": 357000000,
+      "raw_bytes_seen": 357001550,
+      "raw_documents_seen": 72768,
+      "kept_documents": 68972,
+      "kept_clean_bytes": 353535806,
+      "removed_short": 3796,
+      "removed_duplicate": 0,
+      "removed_empty": 0
+    },
+    "cc_news": {
+      "name": "cc_news",
+      "domain": "news",
+      "target_raw_bytes": 346500000,
+      "raw_bytes_seen": 346500214,
+      "raw_documents_seen": 154170,
+      "kept_documents": 121061,
+      "kept_clean_bytes": 309162428,
+      "removed_short": 17618,
+      "removed_duplicate": 15491,
+      "removed_empty": 0
+    },
+    "fineweb": {
+      "name": "fineweb",
+      "domain": "general_web",
+      "target_raw_bytes": 346500000,
+      "raw_bytes_seen": 346526399,
+      "raw_documents_seen": 111513,
+      "kept_documents": 110802,
+      "kept_clean_bytes": 345647883,
+      "removed_short": 708,
+      "removed_duplicate": 3,
+      "removed_empty": 0
+    }
+  },
+  "global": {
+    "raw_documents_seen": 338451,
+    "raw_bytes_seen": 1050028163,
+    "kept_documents": 300835,
+    "kept_clean_bytes": 1008346117,
+    "removed_short": 22122,
+    "removed_duplicate": 15494,
+    "removed_empty": 0
+  },
+  "tokenization": {
+    "tokenizer": "openai-community/gpt2",
+    "tokenizer_class": "GPT2TokenizerFast",
+    "vocab_size": 50257,
+    "block_size": 512,
+    "padding": "dynamic in DataLoader; fixed-width in saved sample",
+    "long_sequence_handling": "chunked to block_size"
+  },
+  "dataloader": {
+    "framework": "PyTorch",
+    "dataset_type": "torch.utils.data.IterableDataset",
+    "batch_size": 8,
+    "shuffle": true,
+    "shuffle_method": "buffered streaming shuffle (buffer=2048)",
+    "padding": "custom collate_fn"
+  },
+  "sample": {
+    "sample_shape": [
+      10,
+      512
+    ],
+    "sample_sources": {
+      "cc_news": 3,
+      "fineweb": 3,
+      "wikipedia": 4
+    },
+    "sample_domains": {
+      "encyclopedic": 4,
+      "general_web": 3,
+      "news": 3
+    },
+    "sample_path": "assignment1_outputs/sample_dataset.pt",
+    "preview_path": "assignment1_outputs/sample_decoded.txt"
+  },
+  "elapsed_seconds": 14.95
+}
